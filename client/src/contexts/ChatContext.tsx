@@ -20,14 +20,16 @@ const ChatContext = createContext<ChatContextType | undefined>(undefined);
 
 // Auto-detect Socket.IO server URL based on current hostname
 // Works both locally (localhost:3000) and on network (192.168.x.x:3000)
+// Supports both HTTP and HTTPS
 const getSocketURL = (): string => {
   if (import.meta.env.VITE_SOCKET_URL) {
     return import.meta.env.VITE_SOCKET_URL;
   }
   if (typeof window !== 'undefined') {
     const hostname = window.location.hostname;
-    // Use same hostname but port 3000 for backend
-    return `http://${hostname}:3000`;
+    const protocol = window.location.protocol === 'https:' ? 'https' : 'http';
+    // Use same hostname and protocol but port 3000 for backend
+    return `${protocol}://${hostname}:3000`;
   }
   return 'http://localhost:3000';
 };

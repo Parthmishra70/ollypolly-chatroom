@@ -47,6 +47,7 @@ A private LAN-based chat system that runs fully offline and stores all data loca
 
 ### Prerequisites
 - Node.js 18+ and npm
+- OpenSSL (usually pre-installed on macOS/Linux)
 
 ### Installation
 
@@ -57,17 +58,26 @@ A private LAN-based chat system that runs fully offline and stores all data loca
    npm install
    ```
 
-3. **Start the development server**
+3. **Generate SSL certificates for HTTPS (optional but recommended)**
+   ```bash
+   ./generate-cert.sh
+   ```
+   This creates self-signed certificates for secure HTTPS connections on your LAN.
+
+4. **Start the development server**
    ```bash
    npm run dev
    ```
 
    This starts both the backend server (port 3000) and frontend dev server (port 5173).
+   - If certificates exist: Uses HTTPS (🔒)
+   - If no certificates: Uses HTTP (⚠️)
 
-4. **Access the application**
-   - Frontend: http://localhost:5173
-   - Backend API: http://localhost:3000
+5. **Access the application**
+   - Frontend: http://localhost:5173 (or https://localhost:5173 if HTTPS enabled)
+   - Backend API: http://localhost:3000 (or https://localhost:3000 if HTTPS enabled)
    - Network Access: Use the IP address shown in the server console
+   - **Note**: With HTTPS, you may see a browser warning about self-signed certificates. Click "Advanced" and "Proceed" to continue.
 
 ### Production Build
 

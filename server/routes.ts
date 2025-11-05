@@ -89,7 +89,7 @@ export function setupRoutes(app: Express): void {
   });
 
   // Fallback: serve React app for client-side routing
-  app.get('*', (_req: Request, res: Response) => {
+  app.get('*', (req: Request, res: Response) => {
     const indexPath = path.join(projectRoot, 'client/dist/index.html');
     if (fs.existsSync(indexPath)) {
       res.sendFile(indexPath);
@@ -97,11 +97,18 @@ export function setupRoutes(app: Express): void {
       // In development, redirect to Vite dev server
       const isDevelopment = process.env.NODE_ENV !== 'production';
       if (isDevelopment) {
+        const protocol = req.protocol === 'https' ? 'https' : 'http';
+        const hostname = req.hostname || req.get('host')?.split(':')[0] || 'localhost';
+        const frontendPort = 5173;
+        const frontendUrl = hostname === 'localhost' || hostname === '127.0.0.1'
+          ? `${protocol}://localhost:${frontendPort}`
+          : `${protocol}://${hostname}:${frontendPort}`;
+        
         res.status(200).send(`
           <!DOCTYPE html>
           <html>
             <head>
-              <title>Office Chat - Development Mode</title>
+              <title>Office Chat - Redirecting...</title>
               <style>
                 body {
                   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -132,34 +139,33 @@ export function setupRoutes(app: Express): void {
                   font-weight: bold;
                 }
                 a:hover { opacity: 0.9; }
+                .loading {
+                  margin-top: 20px;
+                  font-size: 14px;
+                  opacity: 0.8;
+                }
               </style>
             </head>
             <body>
               <div class="container">
                 <h1>🚀 Office Chat Server</h1>
                 <p>This is the backend server (port 3000).</p>
-                <p>In development mode, access the frontend at:</p>
-                <a href="http://localhost:5173" id="localLink">http://localhost:5173</a>
-                <br><br>
-                <a href="http://192.168.1.9:5173" id="networkLink">http://192.168.1.9:5173</a>
-                <p style="margin-top: 30px; font-size: 14px; opacity: 0.8;">
+                <p>Redirecting to frontend...</p>
+                <div class="loading">⏳ Please wait...</div>
+                <p style="margin-top: 30px;">
+                  <a href="${frontendUrl}" id="frontendLink">Click here if not redirected</a>
+                </p>
+                <p style="margin-top: 20px; font-size: 14px; opacity: 0.8;">
                   API endpoints are available at /api/*<br>
                   Socket.IO server is running on this port
                 </p>
               </div>
               <script>
-                // Auto-redirect based on hostname
-                const hostname = window.location.hostname;
-                if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-                  const networkLink = document.getElementById('networkLink');
-                  networkLink.style.display = 'inline-block';
-                  networkLink.style.background = '#4CAF50';
-                  networkLink.style.color = 'white';
-                } else {
-                  const localLink = document.getElementById('localLink');
-                  localLink.style.background = '#4CAF50';
-                  localLink.style.color = 'white';
-                }
+                // Auto-redirect to frontend
+                const frontendUrl = "${frontendUrl}";
+                setTimeout(() => {
+                  window.location.href = frontendUrl;
+                }, 1000);
               </script>
             </body>
           </html>

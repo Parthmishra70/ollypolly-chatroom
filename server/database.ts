@@ -25,7 +25,16 @@ export class Database {
   }
 
   private async initialize(): Promise<void> {
-    await this.db.read();
+    try {
+      await this.db.read();
+    } catch (error) {
+      // If file is corrupted or empty, reset it
+      console.log('⚠️  Database file corrupted or empty, resetting...');
+      this.db.data = { messages: [], stats: { totalMessages: 0, createdAt: new Date().toISOString() } };
+      await this.db.write();
+      return;
+    }
+    
     if (!this.db.data) {
       this.db.data = { messages: [], stats: { totalMessages: 0, createdAt: new Date().toISOString() } };
       await this.db.write();
@@ -33,7 +42,13 @@ export class Database {
   }
 
   async saveMessage(message: Message): Promise<void> {
-    await this.db.read();
+    try {
+      await this.db.read();
+    } catch (error) {
+      // If read fails, reinitialize
+      await this.initialize();
+    }
+    
     if (!this.db.data) {
       await this.initialize();
     }

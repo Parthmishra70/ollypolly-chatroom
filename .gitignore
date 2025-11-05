@@ -15,4 +15,8 @@ backups
 uploads
 server/dist
 client/dist
+certs
+*.key
+*.crt
+*.csr
 
